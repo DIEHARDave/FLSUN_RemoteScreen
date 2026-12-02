@@ -1,5 +1,7 @@
 # FLSUN_RemoteScreen
 
+> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_remote_screen` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
+
 > **Parts:** the printers, boards, readers and other gear that go with this project are listed at [projects.die-hard.net/gear](https://projects.die-hard.net/gear) (Amazon affiliate links).
 
 View and control the **FLSun T1 Pro** touchscreen from any web browser on a phone, tablet or computer. This is the same kind of remote screen that the Snapmaker U1 Extended Firmware offers.
