@@ -106,6 +106,7 @@ def sync_webcam(helixscreen, tries=24):
     (HelixScreen adds its own); without, puts back one taken out that way.
     Retries while Moonraker starts up."""
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    sys.dont_write_bytecode = True  # no __pycache__ in the git checkout
     import screen_webcam
     state = _load_state()
     for _ in range(tries):
