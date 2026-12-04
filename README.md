@@ -5,9 +5,11 @@
   </picture>
 </p>
 
-# FLSUN_RemoteScreen
+# DeltaKit Remote Screen (deltakit-remotescreen)
 
-> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_remote_screen` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
+*Formerly FLSUN_RemoteScreen. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
+
+> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater).** Install FLSUN_Updater once, then turn on `flsun_remote_screen` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
 
 > **Parts:** the printers, boards, readers and other gear that go with this project are listed at [projects.die-hard.net/gear](https://projects.die-hard.net/gear) (Amazon affiliate links).
 
@@ -31,11 +33,11 @@ It needs nothing beyond what's already on the printer, and it sends a new image 
 
 SSH into the printer as `pi` (the default password is `1`).
 
-1. Prepare the system. FLSun's system image can't reach GitHub as shipped: the clock starts about a year and a half in the past, the certificate links are missing, and git's https support was removed. These commands fix all three (skip them if [FLSUN_Timelapse](https://github.com/DIEHARDave/FLSUN_Timelapse) is already installed; it makes the same fixes):
+1. Prepare the system. FLSun's system image can't reach GitHub as shipped: the clock starts about a year and a half in the past, the certificate links are missing, and git's https support was removed. These commands fix all three (skip them if [FLSUN_Timelapse](https://github.com/DIEHARDave/deltakit-timelapse) is already installed; it makes the same fixes):
 
    ```sh
    sudo ntpdate -u -b time.google.com
-   curl -fsSL --cacert /etc/ssl/certs/ca-certificates.crt https://raw.githubusercontent.com/DIEHARDave/FLSUN_RemoteScreen/main/prepare.sh | bash
+   curl -fsSL --cacert /etc/ssl/certs/ca-certificates.crt https://raw.githubusercontent.com/DIEHARDave/deltakit-remotescreen/main/prepare.sh | bash
    ```
 
    Don't use `timedatectl set-ntp true`: on this image it stops the time service rather than starting it.
@@ -44,7 +46,7 @@ SSH into the printer as `pi` (the default password is `1`).
 
    ```sh
    cd ~
-   git clone https://github.com/DIEHARDave/FLSUN_RemoteScreen.git
+   git clone https://github.com/DIEHARDave/deltakit-remotescreen.git FLSUN_RemoteScreen
    ~/FLSUN_RemoteScreen/install.sh
    ```
 
@@ -77,7 +79,7 @@ FLSUN_RemoteScreen is for FLSun's stock screen only. HelixScreen shares its scre
 
 If HelixScreen is removed and FLSun's stock screen comes back, the service starts again and puts back the Screen webcam it took out.
 
-With [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater) this is automatic: installing `helixscreen` turns `flsun_remote_screen` off and HelixScreen's screen sharing (with touch control) on, and removing `helixscreen` turns it back on. If you turn HelixScreen's sharing off on the screen later, it stays off.
+With [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater) this is automatic: installing `helixscreen` turns `flsun_remote_screen` off and HelixScreen's screen sharing (with touch control) on, and removing `helixscreen` turns it back on. If you turn HelixScreen's sharing off on the screen later, it stays off.
 
 ## Settings
 
