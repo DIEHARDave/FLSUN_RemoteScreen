@@ -10,6 +10,9 @@ SupplementaryGroups=video input
 EnvironmentFile=-/home/pi/printer_data/config/flsun_remote_screen.env
 ExecStart=/usr/bin/python3 /home/pi/FLSUN_RemoteScreen/server/remote_screen.py $REMOTE_SCREEN_ARGS
 Restart=always
+# Exit 10: HelixScreen is installed and shares the screen itself.
+RestartPreventExitStatus=10
+SuccessExitStatus=10
 RestartSec=5
 # Stay out of Klipper's way on the single slow CPU.
 Nice=10

@@ -21,6 +21,12 @@ warn() { printf '\033[1;33mWARNING:\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 ADD_WEBCAM=1
+# HelixScreen shares the screen itself (Settings > Connection > Screen
+# Sharing), so the screen service is only for FLSun's stock screen; see
+# helixscreen_installed() in server/remote_screen.py.
+HELIX=0
+[ -s "${HOME}/helixscreen/bin/helix-screen" ] \
+    && [ -e /etc/systemd/system/helixscreen.service ] && HELIX=1
 for arg in "$@"; do
     case "$arg" in
         --no-webcam) ADD_WEBCAM=0 ;;
@@ -68,8 +74,13 @@ if [ ! -f "${CONFIG_DIR}/flsun_remote_screen.env" ]; then
 fi
 sudo install -m 644 "${REPO_DIR}/system/${SERVICE}.service" "/etc/systemd/system/${SERVICE}.service"
 sudo systemctl daemon-reload
-sudo systemctl enable "${SERVICE}.service" > /dev/null 2>&1
-sudo systemctl restart "${SERVICE}.service"
+if [ "$HELIX" = 1 ]; then
+    msg "HelixScreen is installed: the screen service stays off"
+    sudo systemctl disable --now "${SERVICE}.service" > /dev/null 2>&1 || true
+else
+    sudo systemctl enable "${SERVICE}.service" > /dev/null 2>&1
+    sudo systemctl restart "${SERVICE}.service"
+fi
 
 msg "Adding /screen/ to the web server"
 sudo mkdir -p /etc/nginx/snippets
@@ -111,6 +122,16 @@ fi
 
 msg "Restarting Moonraker"
 sudo systemctl restart moonraker
+
+if [ "$HELIX" = 1 ]; then
+    # Takes the Screen webcam out (HelixScreen adds its own) and exits 10.
+    python3 "${REPO_DIR}/server/remote_screen.py" || [ $? = 10 ] \
+        || warn "could not remove the Screen webcam"
+    msg "Done. HelixScreen shares the screen itself: turn it on under its"
+    msg "Settings > Connection > Screen Sharing (FLSUN_Updater does that for you)."
+    msg "FLSUN_RemoteScreen starts again if FLSun's stock screen comes back."
+    exit 0
+fi
 
 if [ "$ADD_WEBCAM" = 1 ]; then
     # A second webcam, listed after the camera so timelapses and HelixScreen

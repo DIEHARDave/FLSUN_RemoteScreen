@@ -17,6 +17,7 @@ import json
 import mmap
 import os
 import struct
+import sys
 import threading
 import time
 import zlib
@@ -62,10 +63,67 @@ ABS_MT_TRACKING_ID = 0x39
 
 HELIX_SETTINGS = "/home/pi/helixscreen/config/settings.json"
 POINTERCAL = "/etc/pointercal"
+# HelixScreen as FLSUN_Updater or its own installer sets it up. It shares
+# the screen itself (Settings > Connection > Screen Sharing), so this server
+# is only for FLSun's stock screen.
+HELIX_BIN = "/home/pi/helixscreen/bin/helix-screen"
+HELIX_UNIT = "/etc/systemd/system/helixscreen.service"
+STATE_FILE = "/home/pi/.flsun_remote_screen.json"
+# The service unit's RestartPreventExitStatus: stay stopped.
+EXIT_HELIXSCREEN = 10
 
 
 def log(msg):
     print(msg, flush=True)
+
+
+def helixscreen_installed():
+    try:
+        return os.path.getsize(HELIX_BIN) > 0 and os.path.exists(HELIX_UNIT)
+    except OSError:
+        return False
+
+
+def _load_state():
+    try:
+        with open(STATE_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(state):
+    try:
+        with open(STATE_FILE + ".tmp", "w") as f:
+            json.dump(state, f)
+        os.replace(STATE_FILE + ".tmp", STATE_FILE)
+    except OSError as e:
+        log("Cannot save %s: %s" % (STATE_FILE, e))
+
+
+def sync_webcam(helixscreen, tries=24):
+    """With HelixScreen, takes the Screen webcam out of the dashboard
+    (HelixScreen adds its own); without, puts back one taken out that way.
+    Retries while Moonraker starts up."""
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import screen_webcam
+    state = _load_state()
+    for _ in range(tries):
+        try:
+            if helixscreen:
+                if any(c["name"] == screen_webcam.NAME
+                       for c in screen_webcam.webcams()):
+                    screen_webcam.remove()
+                    state["webcam_removed"] = True
+                    _save_state(state)
+            elif state.get("webcam_removed"):
+                screen_webcam.add()
+                state["webcam_removed"] = False
+                _save_state(state)
+            return
+        except (OSError, ValueError, KeyError, SystemExit) as e:
+            log("Webcam update failed, retrying: %s" % e)
+            time.sleep(5)
 
 
 def png_chunk(kind, data):
@@ -472,6 +530,13 @@ def main():
     p.add_argument("--compression", type=int, default=1,
                    help="PNG zlib level 0-9; higher is smaller but slower")
     args = p.parse_args()
+
+    if helixscreen_installed():
+        log("HelixScreen is installed and shares the screen itself; "
+            "FLSUN_RemoteScreen is only for FLSun's stock screen. Exiting.")
+        sync_webcam(True)
+        sys.exit(EXIT_HELIXSCREEN)
+    threading.Thread(target=sync_webcam, args=(False,), daemon=True).start()
 
     fb = Framebuffer(args.fb, level=args.compression)
     mapper = TouchMapper(fb.width, fb.height, args.mapping)

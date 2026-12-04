@@ -85,6 +85,8 @@ async function loop() {
       if (r.status === 200) {
         etag = r.headers.get('ETag');
         await draw(await r.blob());
+      } else if (r.status === 502 && await toHelixScreen()) {
+        return;
       } else if (r.status !== 304) {
         throw new Error('HTTP ' + r.status);
       }
@@ -100,6 +102,23 @@ async function loop() {
   }
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// With HelixScreen installed this server is off and HelixScreen shares the
+// screen itself: open its page, which it lists as a webcam in Moonraker.
+async function toHelixScreen() {
+  try {
+    const r = await fetch('/server/webcams/list', { headers: authHeaders(), cache: 'no-store' });
+    if (!r.ok) return false;
+    const cams = (await r.json()).result.webcams;
+    const helix = cams.find(c => c.extra_data && c.extra_data.helixscreen_screen);
+    if (!helix || !helix.stream_url) return false;
+    status(false, 'Opening HelixScreen’s screen…');
+    location.replace(helix.stream_url);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 // Touch: pointer events mapped to framebuffer pixels.
 let down = false, lastMove = 0, pending = null;
