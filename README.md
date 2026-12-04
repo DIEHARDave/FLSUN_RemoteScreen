@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/deltakit-remotescreen-logo-dark.png">
+    <img src="docs/logo/deltakit-remotescreen-logo.png" alt="DeltaKit Remote Screen logo: a delta printer with a remote screen badge" width="520">
+  </picture>
+</p>
+
 # FLSUN_RemoteScreen
 
 > **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_remote_screen` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. The manual steps under [Install](#install) still work.
